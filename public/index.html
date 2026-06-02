@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WhatsApp Sender</title>
+</head>
+<body>
+
+    <h2>WhatsApp Connection</h2>
+
+    <p id="status">Checking...</p>
+
+    <img
+        id="qr"
+        width="300"
+        style="display:none;"
+    >
+
+    <hr>
+
+    <h2>Send Message</h2>
+
+    <input
+        type="text"
+        id="number"
+        placeholder="923001234567"
+    >
+
+    <br><br>
+
+    <textarea
+        id="message"
+        placeholder="Type message"
+    ></textarea>
+
+    <br><br>
+
+    <button onclick="sendMessage()">
+        Send
+    </button>
+
+    <script>
+
+        async function loadStatus() {
+
+            const res = await fetch("/status");
+            const data = await res.json();
+
+            const status = document.getElementById("status");
+            const qr = document.getElementById("qr");
+
+            if (data.connected) {
+
+                status.innerHTML = "✅ WhatsApp Connected";
+                qr.style.display = "none";
+
+            } else {
+
+                status.innerHTML = "📱 Scan QR Code";
+
+                if (data.qr) {
+                    qr.src = data.qr;
+                    qr.style.display = "block";
+                }
+            }
+        }
+
+        async function sendMessage() {
+
+            const number =
+                document.getElementById("number").value;
+
+            const message =
+                document.getElementById("message").value;
+
+            const res = await fetch("/send-message", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    number,
+                    message
+                })
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                alert("Message Sent");
+            } else {
+                alert("Failed");
+            }
+        }
+
+        loadStatus();
+        setInterval(loadStatus, 3000);
+
+    </script>
+
+</body>
+</html>
